@@ -7,6 +7,7 @@
 - Favourites: star button on every wardrobe skin card, favourites pinned to the top, "Favorites" pool for the Random card.
 - Card holders can follow a Follow Rig model's own hand (placed on the model's A-pose in the SDK).
 - Random material variants: skins can ship alternative material sets; one is picked when selected and each match, the same for every player.
+- Materials with a Metallic/Smoothness map no longer come out mirror-glossy (the game's URP/Lit ignores the map; the SDK now sends its average).
 - Works with the current HANDS OVER update (new base skins, BuzzWire mode).
 
 ## 1.0.0

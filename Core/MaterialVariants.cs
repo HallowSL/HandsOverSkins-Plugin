@@ -58,6 +58,7 @@ internal static class MaterialVariants
             {
                 skin.Materials.TryGetValue(originalName, out var opt);
                 ShaderResolver.Bind(mat, opt?.Shader);
+                FlattenGloss(mat, opt);
                 // Unique names: MaterialReplaceLogic keys its cache by material name.
                 if (!mat.name.StartsWith("HOS_", StringComparison.Ordinal))
                     mat.name = $"HOS_{(int)skin.SkinType}_{originalName}";
@@ -70,6 +71,8 @@ internal static class MaterialVariants
                     if (mat == null) continue;
                     skin.Materials.TryGetValue(kv.Key, out var opt);
                     ShaderResolver.Bind(mat, opt?.Shader);
+                    skin.MaterialVariants[vi].Options.TryGetValue(kv.Key, out var vopt);
+                    FlattenGloss(mat, vopt);
                     if (!mat.name.StartsWith("HOS_", StringComparison.Ordinal))
                         mat.name = $"HOS_{(int)skin.SkinType}_v{vi + 1}_{kv.Key}";
                     mat.hideFlags |= HideFlags.DontUnloadUnusedAsset;
@@ -96,6 +99,25 @@ internal static class MaterialVariants
             if (dead != null) AddPair(character.deathMaterials, mat, dead);
             MaterialStates.Register(mat, ghost, dead); // the game's replace cache is usually built before these pairs exist
         }
+    }
+
+    /// <summary>
+    /// The game's URP/Lit was built without the Metallic-map variant, so a map is ignored and Smoothness (often 1 for
+    /// imported models) is used as is: mirror-glossy skins. Swap the map for its average, sent by the SDK.
+    /// </summary>
+    private static void FlattenGloss(Material mat, MaterialOptions opt)
+    {
+        if (mat == null || opt?.FlatSmoothness == null) return;
+        try
+        {
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", opt.FlatSmoothness.Value);
+            if (opt.FlatMetallic != null && mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", opt.FlatMetallic.Value);
+            if (mat.HasProperty("_MetallicGlossMap")) mat.SetTexture("_MetallicGlossMap", null);
+            mat.DisableKeyword("_METALLICSPECGLOSSMAP");
+            if (Plugin.Cfg.VerboseLogging.Value)
+                Plugin.Logger.LogInfo($"{mat.name}: Metallic map flattened (smoothness {opt.FlatSmoothness:0.##}, metallic {opt.FlatMetallic:0.##}).");
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning($"Flatten gloss on {mat.name}: {e.Message}"); }
     }
 
     /// <summary>Replacement materials of the skin's random variants, with the name of the material they stand in for.</summary>

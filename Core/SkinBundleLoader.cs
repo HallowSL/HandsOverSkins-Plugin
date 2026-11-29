@@ -158,6 +158,8 @@ internal static class SkinBundleLoader
                 Dead = string.IsNullOrEmpty(me.Dead) ? null : Find<Material>(bundle, me.Dead),
                 AutoGhost = me.AutoGhost,
                 AutoDead = me.AutoDead,
+                FlatSmoothness = me.Gloss?.Smoothness,
+                FlatMetallic = me.Gloss?.Metallic,
             };
         }
 
@@ -173,6 +175,7 @@ internal static class SkinBundleLoader
                 var to = Find<Material>(bundle, sw.To);
                 if (to == null) { Plugin.Logger.LogWarning($"Skin '{m.Id}': variant '{v.Name}' material '{sw.To}' not found in the bundle."); continue; }
                 v.Swaps[sw.From] = to;
+                if (sw.Gloss != null) v.Options[sw.From] = new MaterialOptions { FlatSmoothness = sw.Gloss.Smoothness, FlatMetallic = sw.Gloss.Metallic };
             }
             if (v.Swaps.Count > 0) skin.MaterialVariants.Add(v);
         }

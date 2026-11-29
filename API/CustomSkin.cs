@@ -97,6 +97,8 @@ public sealed class MaterialVariant
     public string Name;
     /// <summary>Skin material name (as authored) → replacement material.</summary>
     public readonly Dictionary<string, Material> Swaps = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Per swapped slot: flattened Metallic-map values of the replacement material (see MaterialOptions).</summary>
+    public readonly Dictionary<string, MaterialOptions> Options = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class MaterialOptions
@@ -107,4 +109,6 @@ public sealed class MaterialOptions
     public Material Dead;
     public bool AutoGhost = true;
     public bool AutoDead = true;
+    /// <summary>Use these instead of the material's Metallic/Smoothness map (the game's URP/Lit has no variant for it).</summary>
+    public float? FlatSmoothness, FlatMetallic;
 }

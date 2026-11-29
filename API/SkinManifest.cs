@@ -83,6 +83,14 @@ public sealed class MaterialEntry
     [JsonPropertyName("dead")] public string Dead { get; set; }
     [JsonPropertyName("autoGhost")] public bool AutoGhost { get; set; } = true;
     [JsonPropertyName("autoDead")] public bool AutoDead { get; set; } = true;
+    /// <summary>Average smoothness/metallic of the material's Metallic map, used instead of the map in game.</summary>
+    [JsonPropertyName("gloss")] public GlossEntry Gloss { get; set; }
+}
+
+public sealed class GlossEntry
+{
+    [JsonPropertyName("smoothness")] public float Smoothness { get; set; }
+    [JsonPropertyName("metallic")] public float Metallic { get; set; }
 }
 
 public sealed class MaterialVariantEntry
@@ -97,6 +105,7 @@ public sealed class MaterialSwapEntry
     [JsonPropertyName("from")] public string From { get; set; }
     /// <summary>Asset path (or name) of the replacement material in the bundle.</summary>
     [JsonPropertyName("to")] public string To { get; set; }
+    [JsonPropertyName("gloss")] public GlossEntry Gloss { get; set; }
 }
 
 /// <summary>Proxy skeleton for "Follow Rig" skins (see <see cref="SkinManifest.FollowRig"/>).</summary>
