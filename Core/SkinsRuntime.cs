@@ -30,7 +30,7 @@ public class SkinsRuntime : MonoBehaviour
         if (Time.realtimeSinceStartup >= _nextHideCheck)
         {
             _nextHideCheck = Time.realtimeSinceStartup + 0.25f;
-            try { HandsOverSkins.Patches.HiddenParts.ReapplyAll(); Stumps.UpdateAll(); MaterialStates.ReapplyAll(); }
+            try { HandsOverSkins.Patches.HiddenParts.ReapplyAll(); Stumps.UpdateAll(); SkinVariants.ReapplyAll(); MaterialStates.ReapplyAll(); }
             catch (Exception e) { Plugin.Logger.LogError($"Hidden parts: {e}"); }
         }
 

@@ -60,6 +60,8 @@ internal static class CharacterSkinLogic_TrySetSkin
                 targetSkin = RandomSkins.Resolve(targetSkin);
                 __state = targetSkin;
             }
+            SkinVariants.BeforeSetSkin(__instance, ref targetSkin);  // variant number -> its skin (+ remember the materials)
+            __state = targetSkin;
 
             if ((int)targetSkin < SkinAPI.CustomSkinTypeBase) return;
 
@@ -83,6 +85,7 @@ internal static class CharacterSkinLogic_TrySetSkin
             HiddenParts.Apply(__instance, __state);
             MaterialStates.Reapply(__instance);
             LiveSkins.Note(__instance, __state);
+            SkinVariants.Apply(__instance, __state);
             Stumps.Track(__instance, __state);
             HeldItems.Apply(__instance, __state);
             if (SkinAPI.TryGetSkin(__state, out var skin))
@@ -150,6 +153,7 @@ internal static class CharacterSkinLogic_Dispose
         HiddenParts.Forget(__instance);
         MaterialStates.Forget(__instance);
         LiveSkins.Forget(__instance);
+        SkinVariants.Forget(__instance);
         FollowRigs.Detach(__instance);
         Stumps.Untrack(__instance);
         HeldItems.Forget(__instance);
@@ -298,7 +302,11 @@ internal static class PlayerDataService_GetSkinType
 {
     private static void Postfix(ref ESkinType __result)
     {
-        try { if (RandomSkins.IsRandom(__result)) __result = RandomSkins.Resolve(__result); }
+        try
+        {
+            if (RandomSkins.IsRandom(__result)) __result = RandomSkins.Resolve(__result);
+            __result = SkinVariants.ForNetwork(__result);   // skins with random materials send their picked variant
+        }
         catch (Exception e) { Plugin.Logger.LogError($"Random skin: {e.Message}"); }
     }
 }
@@ -311,6 +319,7 @@ internal static class WardrobeService_TrySelectSkin
     {
         RandomSkins.Wardrobe = __instance;
         if (skin != null && RandomSkins.IsRandom(skin.skinType)) RandomSkins.Reroll(skin.characterType);
+        if (skin != null && SkinAPI.TryGetSkin(skin.skinType, out var cs) && SkinVariants.HasVariants(cs)) SkinVariants.Reroll(cs);
     }
 }
 
@@ -318,7 +327,11 @@ internal static class WardrobeService_TrySelectSkin
 internal static class GameplayUi_ToLobby
 {
     // leaving a match for the lobby: next read of the chosen skin rolls a new one
-    private static void Postfix() { if (Plugin.Cfg.RandomRerollEachMatch.Value) RandomSkins.Reroll(); }
+    private static void Postfix()
+    {
+        if (Plugin.Cfg.RandomRerollEachMatch.Value) RandomSkins.Reroll();
+        if (Plugin.Cfg.VariantRerollEachMatch.Value) SkinVariants.RerollAll();
+    }
 }
 
 // ---------------------------------------------------------------------------------------------

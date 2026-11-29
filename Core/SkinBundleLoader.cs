@@ -161,6 +161,22 @@ internal static class SkinBundleLoader
             };
         }
 
+        // Random material variants
+        skin.VariantsIncludeOriginal = m.VariantsIncludeOriginal;
+        foreach (var ve in m.MaterialVariants ?? new())
+        {
+            if (ve?.Swaps == null) continue;
+            var v = new MaterialVariant { Name = string.IsNullOrWhiteSpace(ve.Name) ? $"Variant {skin.MaterialVariants.Count + 1}" : ve.Name };
+            foreach (var sw in ve.Swaps)
+            {
+                if (sw == null || string.IsNullOrEmpty(sw.From) || string.IsNullOrEmpty(sw.To)) continue;
+                var to = Find<Material>(bundle, sw.To);
+                if (to == null) { Plugin.Logger.LogWarning($"Skin '{m.Id}': variant '{v.Name}' material '{sw.To}' not found in the bundle."); continue; }
+                v.Swaps[sw.From] = to;
+            }
+            if (v.Swaps.Count > 0) skin.MaterialVariants.Add(v);
+        }
+
         // Follow rig (Humanoid skins that keep their own skeleton)
         if (m.FollowRig != null && m.FollowRig.Bones.Count > 0)
         {

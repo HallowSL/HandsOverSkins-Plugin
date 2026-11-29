@@ -43,6 +43,10 @@ public sealed class SkinManifest
     /// <summary>Offsets for held items (card holders Cards_left / Cards_right, …) for bigger hands or paws.</summary>
     [JsonPropertyName("heldItems")] public List<HeldItemEntry> HeldItems { get; set; } = new();
     [JsonPropertyName("materials")] public List<MaterialEntry> Materials { get; set; } = new();
+    /// <summary>Optional alternative material sets; one is picked at random when the skin is selected and each match.</summary>
+    [JsonPropertyName("materialVariants")] public List<MaterialVariantEntry> MaterialVariants { get; set; } = new();
+    /// <summary>The skin's own materials are one of the random choices too.</summary>
+    [JsonPropertyName("variantsIncludeOriginal")] public bool VariantsIncludeOriginal { get; set; } = true;
 
     /// <summary>
     /// Optional. Present for skins made from a Humanoid model in "Follow Rig" mode: the model keeps its own
@@ -79,6 +83,20 @@ public sealed class MaterialEntry
     [JsonPropertyName("dead")] public string Dead { get; set; }
     [JsonPropertyName("autoGhost")] public bool AutoGhost { get; set; } = true;
     [JsonPropertyName("autoDead")] public bool AutoDead { get; set; } = true;
+}
+
+public sealed class MaterialVariantEntry
+{
+    [JsonPropertyName("name")] public string Name { get; set; }
+    [JsonPropertyName("swaps")] public List<MaterialSwapEntry> Swaps { get; set; } = new();
+}
+
+public sealed class MaterialSwapEntry
+{
+    /// <summary>Name of one of the skin's own materials.</summary>
+    [JsonPropertyName("from")] public string From { get; set; }
+    /// <summary>Asset path (or name) of the replacement material in the bundle.</summary>
+    [JsonPropertyName("to")] public string To { get; set; }
 }
 
 /// <summary>Proxy skeleton for "Follow Rig" skins (see <see cref="SkinManifest.FollowRig"/>).</summary>

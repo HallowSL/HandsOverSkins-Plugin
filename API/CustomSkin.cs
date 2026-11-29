@@ -34,6 +34,12 @@ public sealed class CustomSkin
     public readonly Dictionary<System.IntPtr, bool> StumpMeshes = new();
     /// <summary>Per-material options keyed by material name.</summary>
     public readonly Dictionary<string, MaterialOptions> Materials = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Optional random material sets: each maps one of the skin's material names to a replacement. One is picked when the
+    /// skin is selected and for every match (everyone sees the same pick; see <see cref="VariantsIncludeOriginal"/>).
+    /// </summary>
+    public readonly List<MaterialVariant> MaterialVariants = new();
+    public bool VariantsIncludeOriginal = true;
 
     /// <summary>
     /// "Follow Rig" data for Humanoid skins that keep their own proportions (null for normal skins).
@@ -84,6 +90,13 @@ public sealed class CustomSkin
     }
 
     public override string ToString() => $"{Id} ({Character}, skin #{(int)SkinType})";
+}
+
+public sealed class MaterialVariant
+{
+    public string Name;
+    /// <summary>Skin material name (as authored) → replacement material.</summary>
+    public readonly Dictionary<string, Material> Swaps = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class MaterialOptions

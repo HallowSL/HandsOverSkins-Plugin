@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HandsOverSkins.API;
 using Jaws.Characters;
 using Jaws.Utilities.Materials;
@@ -36,6 +37,7 @@ internal static class MaterialVariants
     {
         if (skin.MaterialsPrepared) return;
         foreach (var (mat, _) in CollectMaterials(skin)) ShaderResolver.MarkBundleShader(mat.shader);
+        foreach (var (mat, _) in VariantMaterials(skin)) ShaderResolver.MarkBundleShader(mat.shader);
         foreach (var opt in skin.Materials.Values)
         {
             if (opt.Ghost != null) ShaderResolver.MarkBundleShader(opt.Ghost.shader);
@@ -61,10 +63,21 @@ internal static class MaterialVariants
                     mat.name = $"HOS_{(int)skin.SkinType}_{originalName}";
                 mat.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             }
+            for (int vi = 0; vi < skin.MaterialVariants.Count; vi++)
+                foreach (var kv in skin.MaterialVariants[vi].Swaps)
+                {
+                    var mat = kv.Value;
+                    if (mat == null) continue;
+                    skin.Materials.TryGetValue(kv.Key, out var opt);
+                    ShaderResolver.Bind(mat, opt?.Shader);
+                    if (!mat.name.StartsWith("HOS_", StringComparison.Ordinal))
+                        mat.name = $"HOS_{(int)skin.SkinType}_v{vi + 1}_{kv.Key}";
+                    mat.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+                }
             skin.MaterialsPrepared = true;
         }
 
-        foreach (var (mat, originalName) in mats)
+        foreach (var (mat, originalName) in mats.Concat(VariantMaterials(skin)))
         {
             if (!_paired.Add((character.Pointer, mat.Pointer))) continue;
             skin.Materials.TryGetValue(originalName, out var opt);
@@ -83,6 +96,17 @@ internal static class MaterialVariants
             if (dead != null) AddPair(character.deathMaterials, mat, dead);
             MaterialStates.Register(mat, ghost, dead); // the game's replace cache is usually built before these pairs exist
         }
+    }
+
+    /// <summary>Replacement materials of the skin's random variants, with the name of the material they stand in for.</summary>
+    private static List<(Material mat, string originalName)> VariantMaterials(CustomSkin skin)
+    {
+        var seen = new HashSet<IntPtr>();
+        var list = new List<(Material, string)>();
+        foreach (var v in skin.MaterialVariants)
+            foreach (var kv in v.Swaps)
+                if (kv.Value != null && seen.Add(kv.Value.Pointer)) list.Add((kv.Value, kv.Key));
+        return list;
     }
 
     /// <summary>All distinct materials used by the skin's renderers, with their name as authored.</summary>

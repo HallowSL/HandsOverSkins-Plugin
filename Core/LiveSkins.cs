@@ -102,6 +102,11 @@ internal static class LiveSkins
         }
         else pick = pool[((at < 0 ? (dir > 0 ? -1 : 0) : at) + dir + pool.Count) % pool.Count];
 
+        if (SkinAPI.TryGetSkin(pick, out var picked) && SkinVariants.HasVariants(picked))
+        {
+            SkinVariants.Reroll(picked);              // a fresh material pick on every change
+            pick = SkinVariants.ForNetwork(pick);
+        }
         Apply(cvc, pick);
         Broadcast(manager.ClientId, pick);
         ShowToast(pick, character);
@@ -254,7 +259,9 @@ internal static class LiveSkins
 
     private static void ShowToast(ESkinType skin, ECharacterType character)
     {
-        string name = SkinAPI.TryGetSkin(skin, out var cs) ? cs.DisplayName : skin.ToString();
+        string name = SkinAPI.TryGetSkin(skin, out var cs) ? cs.DisplayName
+                    : SkinVariants.TryDecode(skin, out var vs, out int vi) ? $"{vs.DisplayName} ({(vi == 0 ? "original" : vs.MaterialVariants[vi - 1].Name)})"
+                    : skin.ToString();
         Plugin.Logger.LogInfo($"Live skin change: {character} -> {name}");
     }
 }

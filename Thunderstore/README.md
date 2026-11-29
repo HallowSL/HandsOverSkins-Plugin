@@ -12,6 +12,7 @@ and they work in multiplayer: everybody with the same skin installed sees it, ev
 - **Favourites**: star any skin card in the wardrobe; starred skins are pinned to the top.
 - **Change costume mid-match** with hotkeys (F6 previous, F7 next, F10 random, F11 random favourite), synced to other players running the mod.
 - Per-skin card holder offsets for big hands and paws.
+- Random material variants per skin (a different colourway each match, the same for everyone).
 
 ## Install
 
