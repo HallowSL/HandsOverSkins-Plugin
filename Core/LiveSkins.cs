@@ -28,7 +28,7 @@ internal static class LiveSkins
     internal const string Marker = "HOSKIN ";
 
     private static readonly Dictionary<IntPtr, CharacterVisualController> _visuals = new();
-    private static readonly Dictionary<IntPtr, ESkinType> _override = new();   // logic -> forced skin
+    private static readonly Dictionary<IntPtr, (ESkinType forced, ESkinType replaced)> _override = new(); // logic -> live skin, and the match skin it replaced
     private static readonly Dictionary<IntPtr, ESkinType> _current = new();    // logic -> last applied skin
     // last ShowHead / ShowFullBody state per body: a new skin comes in fully visible, so these are replayed after a
     // live change (first-person hides your own head)
@@ -53,11 +53,19 @@ internal static class LiveSkins
     }
 
     /// <summary>TrySetSkin prefix: a body with a live override keeps it if the game re-dresses it later in the match.</summary>
-    public static bool TryOverride(CharacterSkinLogic logic, out ESkinType skin)
+    public static bool TryOverride(CharacterSkinLogic logic, ESkinType requested, out ESkinType skin)
     {
         skin = default;
-        return logic != null && _override.TryGetValue(logic.Pointer, out skin);
+        // only when the game puts the body's match skin back (resurrection, after the Naked / Striptease events);
+        // other skins the game puts on (event underwear) go through
+        if (logic == null || !_override.TryGetValue(logic.Pointer, out var o)) return false;
+        bool back = Base(requested) == Base(o.replaced) || Base(requested) == Base(o.forced);
+        if (back) skin = o.forced;
+        return back;
     }
+
+    // a material-variant number counts as its skin
+    private static int Base(ESkinType t) => SkinVariants.TryDecode(t, out var s, out _) ? (int)s.SkinType : (int)t;
 
     public static void Forget(CharacterSkinLogic logic)
     {
@@ -165,7 +173,7 @@ internal static class LiveSkins
         for (int i = 0; i < list.Count; i++)
         {
             var c = list[i];
-            if (c == null || RandomSkins.IsRandom(c.skinType)) continue;
+            if (c == null || RandomSkins.IsRandom(c.skinType) || RandomSkins.Hidden(c)) continue;
             if (favOnly && !Favorites.Is(character, c.skinType)) continue;
             bool unlocked = true;
             try { unlocked = RandomSkins.Wardrobe == null || RandomSkins.Wardrobe.IsUnlocked(c); } catch { }
@@ -202,7 +210,9 @@ internal static class LiveSkins
         {
             if (logic == null) continue;
             var cut = Stumps.CutSides(logic);
-            _override[logic.Pointer] = skin;
+            var replaced = _override.TryGetValue(logic.Pointer, out var prev) ? prev.replaced
+                         : _current.TryGetValue(logic.Pointer, out var cur0) ? cur0 : skin;
+            _override[logic.Pointer] = (skin, replaced);
             try { logic.TrySetSkin(skin); }
             catch (Exception e) { Plugin.Logger.LogError($"Live skin change: {e}"); continue; }
             try

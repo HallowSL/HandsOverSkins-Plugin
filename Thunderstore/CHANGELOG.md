@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Supports CJ, the character added in the December 2026 HANDS OVER update.
+- Underwear skins (hidden from the wardrobe, used by the new Naked / Striptease card events) are never picked by Random, favourites or live changes.
+- A mid-match costume change no longer blocks those events: the live skin only replaces your match skin when the game puts it back.
+- Random material variants, flattened Metallic maps (see 1.1.0 notes below for the rest).
+
 ## 1.1.0
 
 - Ghost and dead-body materials now show on custom skins (the game's own material swap missed them). Ghost materials only while dead (`Materials.GhostOnlyWhenDead`), so living hands stay solid in BuzzWire.

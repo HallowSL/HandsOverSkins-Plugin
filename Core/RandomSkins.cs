@@ -25,6 +25,12 @@ internal static class RandomSkins
 
     public static WardrobeService Wardrobe;   // captured from patches, used for unlock checks
 
+    /// <summary>Skins the game keeps out of the wardrobe (underwear, used by the Naked / Striptease card events).</summary>
+    public static bool Hidden(CharacterSkinConfig c)
+    {
+        try { return c != null && c.hiddenInWardrobe; } catch { return false; }
+    }
+
     public static bool IsRandom(ESkinType t) => _byType.ContainsKey((int)t);
 
     public static void EnsureRegistered()
@@ -91,7 +97,7 @@ internal static class RandomSkins
         for (int i = 0; i < list.Count; i++)
         {
             var c = list[i];
-            if (c == null || IsRandom(c.skinType)) continue;
+            if (c == null || IsRandom(c.skinType) || Hidden(c)) continue;
             bool custom = SkinAPI.IsCustom(c.skinType);
             if (mode.Equals("CustomOnly", StringComparison.OrdinalIgnoreCase) && !custom) continue;
             if (mode.Equals("Favorites", StringComparison.OrdinalIgnoreCase) && !Favorites.Is(character, c.skinType)) continue;

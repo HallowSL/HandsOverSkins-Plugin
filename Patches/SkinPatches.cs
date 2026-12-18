@@ -54,7 +54,7 @@ internal static class CharacterSkinLogic_TrySetSkin
             var provider = __instance._provider;
             if (provider == null) return;
             SkinInjector.EnsureInjected(provider);
-            if (LiveSkins.TryOverride(__instance, out var live)) { targetSkin = live; __state = live; }
+            if (LiveSkins.TryOverride(__instance, targetSkin, out var live)) { targetSkin = live; __state = live; }
             if (RandomSkins.IsRandom(targetSkin))
             {
                 targetSkin = RandomSkins.Resolve(targetSkin);

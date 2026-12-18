@@ -14,7 +14,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.handsover.customskins";
     public const string Name = "HandsOverSkins";
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
 
     internal static ManualLogSource Logger;
     internal static PluginConfig Cfg;

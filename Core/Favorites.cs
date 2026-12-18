@@ -73,7 +73,7 @@ internal static class Favorites
         Il2CppSystem.Collections.Generic.List<CharacterSkinConfig> list;
         if (!provider._skins.TryGetValue(character, out list) || list == null) return false;
         for (int i = 0; i < list.Count; i++)
-            if (list[i] != null && !RandomSkins.IsRandom(list[i].skinType) && Is(character, list[i].skinType)) return true;
+            if (list[i] != null && !RandomSkins.IsRandom(list[i].skinType) && !RandomSkins.Hidden(list[i]) && Is(character, list[i].skinType)) return true;
         return false;
     }
 

@@ -89,7 +89,7 @@ internal static class SkinBundleLoader
 
         if (!Enum.TryParse(m.Character, true, out ECharacterType character) || character == ECharacterType.None)
         {
-            Plugin.Logger.LogError($"Skin '{m.Id}': unknown character '{m.Character}'. Use one of: Ben, Garp, Gloria, Lisa, Livia, Lucas.");
+            Plugin.Logger.LogError($"Skin '{m.Id}': unknown character '{m.Character}'. Use one of: Ben, Garp, Gloria, Lisa, Livia, Lucas, Cj.");
             return null;
         }
 
