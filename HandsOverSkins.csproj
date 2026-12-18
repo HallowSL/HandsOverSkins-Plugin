@@ -8,7 +8,10 @@
       2. Launch the game once so BepInEx generates  <Game>\BepInEx\interop\*.dll
       3. dotnet build -c Release      (override the game path with -p:GameDir="X:\path\to\HANDS OVER")
 
-    The built DLL is copied to <Game>\BepInEx\plugins\HandsOverSkins\ automatically.
+    The built DLL is copied to <BepInEx>\plugins\HandsOverSkins\ automatically. BepInEx is the game folder's if it
+    has one, otherwise the Gale profile below (GaleProfile), or whatever -p:BepInExDir=... says.
+    After every game update, start the game once (BepInEx regenerates interop) and rebuild: a DLL built against the old
+    interop fails with MissingMethodException when a game method changes (e.g. TrySetSkin now returns bool).
     Release builds also write a Thunderstore package to bin\Thunderstore\<Author>-HandsOverSkins-<Version>.zip
     (manifest from the properties below, README/CHANGELOG/icon from the Thunderstore folder).
     Bump <Version> and add a CHANGELOG.md section for each release.
@@ -28,7 +31,11 @@
     <DebugType>embedded</DebugType>
 
     <GameDir Condition="'$(GameDir)' == ''">D:\SteamGames\steamapps\common\HANDS OVER</GameDir>
-    <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
+    <!-- BepInEx: the game folder's, or a mod manager profile (Gale / r2modman). Override with -p:BepInExDir=... -->
+    <GaleProfile Condition="'$(GaleProfile)' == ''">D:\Gale\hands-over\profiles\pen15</GaleProfile>
+    <BepInExDir Condition="'$(BepInExDir)' == '' and Exists('$(GameDir)\BepInEx\core')">$(GameDir)\BepInEx</BepInExDir>
+    <BepInExDir Condition="'$(BepInExDir)' == '' and Exists('$(GaleProfile)\BepInEx\core')">$(GaleProfile)\BepInEx</BepInExDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GameDir)\BepInEx</BepInExDir>
     <InteropDir>$(BepInExDir)\interop</InteropDir>
 
     <ThunderstoreAuthor Condition="'$(ThunderstoreAuthor)' == ''">Hallow</ThunderstoreAuthor>
@@ -53,8 +60,15 @@
   </Target>
 
   <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(BepInExDir)\plugins')">
-    <MakeDir Directories="$(BepInExDir)\plugins\HandsOverSkins" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)\plugins\HandsOverSkins" />
+    <!-- replace the copy that's already installed (a mod manager puts it in plugins\<Author>-HandsOverSkins), so it
+         never loads twice; otherwise plugins\HandsOverSkins -->
+    <ItemGroup>
+      <_InstalledHOS Include="$(BepInExDir)\plugins\**\HandsOverSkins.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="%(_InstalledHOS.RootDir)%(_InstalledHOS.Directory)" Condition="'@(_InstalledHOS)' != ''" />
+    <MakeDir Directories="$(BepInExDir)\plugins\HandsOverSkins" Condition="'@(_InstalledHOS)' == ''" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)\plugins\HandsOverSkins" Condition="'@(_InstalledHOS)' == ''" />
+    <Message Importance="high" Text="Installed to: @(_InstalledHOS->'%(RootDir)%(Directory)')" Condition="'@(_InstalledHOS)' != ''" />
   </Target>
 
   <Target Name="ThunderstorePackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
